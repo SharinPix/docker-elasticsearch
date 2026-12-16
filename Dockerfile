@@ -33,6 +33,12 @@ RUN mkdir -p ${ES_HOME} && \
       '-Xms512m' \
       '-Xmx512m' \
       > ${ES_HOME}/config/jvm.options.d/heap.options && \
+    # Avoid OpenJDK 11 VFORK + musl deadlock in ProcessImpl.forkAndExec on Alpine
+    # when JNA spawns `/sbin/ldconfig -p` during bootstrap.
+    printf '%s\n' \
+      '-Djna.platform.library.path=/usr/lib:/lib' \
+      '-Djdk.lang.Process.launchMechanism=POSIX_SPAWN' \
+      > ${ES_HOME}/config/jvm.options.d/alpine-process.options && \
     chown -R elasticsearch:elasticsearch ${ES_HOME}
 
 WORKDIR ${ES_HOME}
